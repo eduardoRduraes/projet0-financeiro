@@ -4,13 +4,19 @@
         "http://hibernate.sourceforge.net/hibernate-configuration-3.0.dtd">
 <hibernate-configuration>
     <session-factory>
-        <!-- Configuração da conexão com o banco MySQL e dialeto -->
-        <property name="dialect">org.hibernate.dialect.MySQLDialect</property>
+        <!-- Configuração da conexão com o banco PostgreSQL e dialeto -->
+        <property name="dialect">org.hibernate.dialect.PostgreSQLDialect</property>
+        <property name="connection.driver_class">org.postgresql.Driver</property>
+        <property name="connection.url">jdbc:postgresql://localhost:5432/projeto_financeiro</property>
+        <property name="connection.username">root</property>
+        <property name="connection.password">postgres</property>
+        
+        <!-- Configuração alternativa para MySQL (comentada) -->
+        <!--<property name="dialect">org.hibernate.dialect.MySQLDialect</property>
         <property name="connection.driver_class">com.mysql.cj.jdbc.Driver</property>
-        <!--<property name="connection.url">jdbc:mysql://localhost/cap4_financeiro</property>-->
         <property name="connection.url">jdbc:mysql://localhost:3306/banco</property>
         <property name="connection.username">root</property>
-        <property name="connection.password">root</property>
+        <property name="connection.password">root</property>-->
         <property name="current_session_context_class">thread</property>
         <!--<property name="hibernate.hbm2ddl.auto">create-drop</property>-->
         <property name="hibernate.hbm2ddl.auto">update</property>
@@ -22,5 +28,10 @@
         <property name="use_sql_comments">true</property>-->
         <!-- Mapeando classes -->
         <mapping class="usuario.Usuario" />
+        <mapping class="financeiro.Pessoa" />
+        <mapping class="financeiro.Cargo" />
+        <mapping class="financeiro.Vencimentos" />
+        <mapping class="financeiro.CargoVencimentos" />
+        <mapping class="financeiro.PessoaSalarioConsolidado" />
     </session-factory>
 </hibernate-configuration>

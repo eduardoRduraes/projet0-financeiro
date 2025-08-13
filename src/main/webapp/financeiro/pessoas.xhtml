@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title>Sistema Financeiro - Gestão de Pessoas e Salários</title>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <style>
+        .ui-layout-north {
+            z-index: 20 !important;
+            overflow: visible !important;
+        }
+        .ui-layout-north .ui-layout-unit-content {
+            overflow: visible !important;
+        }
+        .header-title {
+            color: #2c3e50;
+            font-size: 24px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .status-panel {
+            margin: 10px 0;
+        }
+        .action-buttons {
+            margin: 15px 0;
+        }
+        .crud-section {
+            margin-top: 20px;
+        }
+    </style>
+</h:head>
+
+<h:body>
+    <p:layout fullPage="true">
+        
+        <!-- Header -->
+        <p:layoutUnit position="north" size="120" header="Sistema Financeiro ESIG">
+            <div class="header-title">
+                <i class="pi pi-calculator"></i> Gestão de Pessoas e Salários
+            </div>
+            
+            <!-- Status do processamento -->
+            <p:panel styleClass="status-panel" rendered="#{financeiroBean.calculoEmAndamento}">
+                <p:progressBar mode="indeterminate" style="width: 100%; margin-bottom: 10px;"/>
+                <h:outputText value="#{financeiroBean.mensagemStatus}" style="font-weight: bold; color: #3498db;"/>
+            </p:panel>
+        </p:layoutUnit>
+        
+        <!-- Menu lateral -->
+        <p:layoutUnit position="west" size="250" header="Menu" collapsible="true">
+            <p:menu>
+                <p:menuitem value="Pessoas e Salários" icon="pi pi-users" 
+                           onclick="PF('pessoasDialog').show()" />
+                <p:menuitem value="Gerenciar Cargos" icon="pi pi-briefcase" 
+                           onclick="PF('cargosDialog').show()" />
+                <p:menuitem value="Gerenciar Vencimentos" icon="pi pi-money-bill" 
+                           onclick="PF('vencimentosDialog').show()" />
+                <p:separator />
+                <p:menuitem value="Calcular Salários" icon="pi pi-calculator" 
+                           action="#{financeiroBean.calcularSalarios}" 
+                           update="@form" />
+                <p:menuitem value="Calcular (Assíncrono)" icon="pi pi-spin pi-spinner" 
+                           action="#{financeiroBean.calcularSalariosAssincrono}" 
+                           update="@form" />
+                <p:separator />
+                <p:menuitem value="Atualizar Dados" icon="pi pi-refresh" 
+                           action="#{financeiroBean.carregarDados}" 
+                           update="@form" />
+            </p:menu>
+        </p:layoutUnit>
+        
+        <!-- Conteúdo principal -->
+        <p:layoutUnit position="center">
+            <h:form id="mainForm">
+                
+                <!-- Mensagens -->
+                <p:messages id="messages" showDetail="true" autoUpdate="true" closable="true"/>
+                
+                <!-- Botões de ação principais -->
+                <div class="action-buttons">
+                    <p:commandButton value="Calcular Salários" 
+                                   action="#{financeiroBean.calcularSalarios}"
+                                   update="@form" 
+                                   icon="pi pi-calculator"
+                                   styleClass="ui-button-success"
+                                   style="margin-right: 10px;"/>
+                    
+                    <p:commandButton value="Calcular (Assíncrono)" 
+                                   action="#{financeiroBean.calcularSalariosAssincrono}"
+                                   update="@form" 
+                                   icon="pi pi-spin pi-spinner"
+                                   styleClass="ui-button-info"
+                                   disabled="#{financeiroBean.calculoEmAndamento}"
+                                   style="margin-right: 10px;"/>
+                    
+                    <p:commandButton value="Nova Pessoa" 
+                                   action="#{financeiroBean.novaPessoa}"
+                                   onclick="PF('pessoaDialog').show()" 
+                                   update=":pessoaForm"
+                                   icon="pi pi-plus"
+                                   styleClass="ui-button-secondary"/>
+                </div>
+                
+                <!-- Tabela de Pessoas com Salários Consolidados -->
+                <p:panel header="Pessoas e Salários Consolidados" style="margin-top: 20px;">
+                    <p:dataTable id="pessoasTable" 
+                               value="#{financeiroBean.pessoasSalarioConsolidado}" 
+                               var="pessoa"
+                               paginator="true" 
+                               rows="10"
+                               paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                               rowsPerPageTemplate="5,10,15"
+                               emptyMessage="Nenhuma pessoa encontrada. Execute o cálculo de salários primeiro."
+                               styleClass="ui-table-striped">
+                        
+                        <p:column headerText="ID" sortBy="#{pessoa.pessoaId}">
+                            <h:outputText value="#{pessoa.pessoaId}"/>
+                        </p:column>
+                        
+                        <p:column headerText="Nome" sortBy="#{pessoa.nomePessoa}" filterBy="#{pessoa.nomePessoa}">
+                            <h:outputText value="#{pessoa.nomePessoa}"/>
+                        </p:column>
+                        
+                        <p:column headerText="Cargo" sortBy="#{pessoa.nomeCargo}" filterBy="#{pessoa.nomeCargo}">
+                            <h:outputText value="#{pessoa.nomeCargo}"/>
+                        </p:column>
+                        
+                        <p:column headerText="Salário" sortBy="#{pessoa.salario}">
+                            <h:outputText value="#{pessoa.salario}">
+                                <f:convertNumber type="currency" currencySymbol="R$ " locale="pt_BR"/>
+                            </h:outputText>
+                        </p:column>
+                        
+                    </p:dataTable>
+                </p:panel>
+                
+            </h:form>
+        </p:layoutUnit>
+        
+    </p:layout>
+    
+    <!-- Dialog para CRUD de Pessoa -->
+    <p:dialog id="pessoaDialog" widgetVar="pessoaDialog" header="Gerenciar Pessoa" 
+              modal="true" width="500" height="400" resizable="false">
+        <h:form id="pessoaForm">
+            <p:panelGrid columns="2" styleClass="ui-panelgrid-blank" style="width: 100%">
+                
+                <p:outputLabel for="nomePessoa" value="Nome:"/>
+                <p:inputText id="nomePessoa" value="#{financeiroBean.pessoaSelecionada.nomePessoa}" 
+                           required="true" requiredMessage="Nome é obrigatório"
+                           style="width: 100%"/>
+                
+                <p:outputLabel for="cargo" value="Cargo:"/>
+                <p:selectOneMenu id="cargo" value="#{financeiroBean.pessoaSelecionada.cargo}" 
+                               converter="omnifaces.SelectItemsConverter"
+                               required="true" requiredMessage="Cargo é obrigatório"
+                               style="width: 100%">
+                    <f:selectItem itemLabel="Selecione um cargo" itemValue="#{null}"/>
+                    <f:selectItems value="#{financeiroBean.cargos}" 
+                                 var="cargo" 
+                                 itemLabel="#{cargo.nomeCargo}" 
+                                 itemValue="#{cargo}"/>
+                </p:selectOneMenu>
+                
+            </p:panelGrid>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <p:commandButton value="Salvar" 
+                               action="#{financeiroBean.salvarPessoa}"
+                               update=":mainForm:pessoasTable :mainForm:messages"
+                               oncomplete="if (args && !args.validationFailed) PF('pessoaDialog').hide()"
+                               icon="pi pi-save"
+                               styleClass="ui-button-success"
+                               style="margin-right: 10px;"/>
+                
+                <p:commandButton value="Cancelar" 
+                               onclick="PF('pessoaDialog').hide()" 
+                               type="button"
+                               icon="pi pi-times"
+                               styleClass="ui-button-secondary"/>
+            </div>
+        </h:form>
+    </p:dialog>
+    
+    <!-- Dialog para CRUD de Cargo -->
+    <p:dialog id="cargoDialog" widgetVar="cargosDialog" header="Gerenciar Cargos" 
+              modal="true" width="600" height="500" resizable="false">
+        <h:form id="cargoForm">
+            
+            <!-- Formulário para novo/editar cargo -->
+            <p:panel header="Cargo">
+                <p:panelGrid columns="2" styleClass="ui-panelgrid-blank">
+                    <p:outputLabel for="nomeCargo" value="Nome do Cargo:"/>
+                    <p:inputText id="nomeCargo" value="#{financeiroBean.cargoSelecionado.nomeCargo}" 
+                               required="true" requiredMessage="Nome do cargo é obrigatório"/>
+                </p:panelGrid>
+                
+                <div style="text-align: center; margin-top: 10px;">
+                    <p:commandButton value="Salvar Cargo" 
+                                   action="#{financeiroBean.salvarCargo}"
+                                   update=":cargoForm"
+                                   icon="pi pi-save"
+                                   styleClass="ui-button-success"/>
+                </div>
+            </p:panel>
+            
+            <!-- Lista de cargos -->
+            <p:panel header="Cargos Cadastrados" style="margin-top: 20px;">
+                <p:dataTable value="#{financeiroBean.cargos}" var="cargo" 
+                           emptyMessage="Nenhum cargo cadastrado">
+                    
+                    <p:column headerText="ID">
+                        <h:outputText value="#{cargo.cargoId}"/>
+                    </p:column>
+                    
+                    <p:column headerText="Nome">
+                        <h:outputText value="#{cargo.nomeCargo}"/>
+                    </p:column>
+                    
+                    <p:column headerText="Ações">
+                        <p:commandButton value="Editar" 
+                                       action="#{financeiroBean.editarCargo(cargo)}"
+                                       update=":cargoForm"
+                                       icon="pi pi-pencil"
+                                       styleClass="ui-button-warning"
+                                       style="margin-right: 5px;"/>
+                        
+                        <p:commandButton value="Excluir" 
+                                       action="#{financeiroBean.excluirCargo(cargo)}"
+                                       update=":cargoForm"
+                                       icon="pi pi-trash"
+                                       styleClass="ui-button-danger"
+                                       onclick="return confirm('Tem certeza que deseja excluir este cargo?')"/>
+                    </p:column>
+                    
+                </p:dataTable>
+            </p:panel>
+            
+        </h:form>
+    </p:dialog>
+    
+    <!-- Dialog para CRUD de Vencimentos -->
+    <p:dialog id="vencimentoDialog" widgetVar="vencimentosDialog" header="Gerenciar Vencimentos" 
+              modal="true" width="700" height="600" resizable="false">
+        <h:form id="vencimentoForm">
+            
+            <!-- Formulário para novo/editar vencimento -->
+            <p:panel header="Vencimento">
+                <p:panelGrid columns="2" styleClass="ui-panelgrid-blank">
+                    
+                    <p:outputLabel for="descricao" value="Descrição:"/>
+                    <p:inputText id="descricao" value="#{financeiroBean.vencimentoSelecionado.descricao}" 
+                               required="true" requiredMessage="Descrição é obrigatória"/>
+                    
+                    <p:outputLabel for="tipo" value="Tipo:"/>
+                    <p:selectOneMenu id="tipo" value="#{financeiroBean.vencimentoSelecionado.tipo}" 
+                                   required="true" requiredMessage="Tipo é obrigatório">
+                        <f:selectItem itemLabel="Selecione o tipo" itemValue="#{null}"/>
+                        <f:selectItems value="#{financeiroBean.tiposVencimento}" 
+                                     var="tipo" 
+                                     itemLabel="#{tipo}" 
+                                     itemValue="#{tipo}"/>
+                    </p:selectOneMenu>
+                    
+                    <p:outputLabel for="valor" value="Valor:"/>
+                    <p:inputNumber id="valor" value="#{financeiroBean.vencimentoSelecionado.valor}" 
+                                 required="true" requiredMessage="Valor é obrigatório"
+                                 symbol="R$ " symbolPosition="p" 
+                                 decimalSeparator="," thousandSeparator="."
+                                 decimalPlaces="2" minValue="0"/>
+                    
+                </p:panelGrid>
+                
+                <div style="text-align: center; margin-top: 10px;">
+                    <p:commandButton value="Salvar Vencimento" 
+                                   action="#{financeiroBean.salvarVencimento}"
+                                   update=":vencimentoForm"
+                                   icon="pi pi-save"
+                                   styleClass="ui-button-success"/>
+                </div>
+            </p:panel>
+            
+            <!-- Lista de vencimentos -->
+            <p:panel header="Vencimentos Cadastrados" style="margin-top: 20px;">
+                <p:dataTable value="#{financeiroBean.vencimentos}" var="vencimento" 
+                           emptyMessage="Nenhum vencimento cadastrado"
+                           paginator="true" rows="5">
+                    
+                    <p:column headerText="ID">
+                        <h:outputText value="#{vencimento.vencimentoId}"/>
+                    </p:column>
+                    
+                    <p:column headerText="Descrição">
+                        <h:outputText value="#{vencimento.descricao}"/>
+                    </p:column>
+                    
+                    <p:column headerText="Tipo">
+                        <h:outputText value="#{vencimento.tipo}" 
+                                    style="color: #{vencimento.tipo == 'CREDITO' ? 'green' : 'red'}; font-weight: bold;"/>
+                    </p:column>
+                    
+                    <p:column headerText="Valor">
+                        <h:outputText value="#{vencimento.valor}">
+                            <f:convertNumber type="currency" currencySymbol="R$ " locale="pt_BR"/>
+                        </h:outputText>
+                    </p:column>
+                    
+                    <p:column headerText="Ações">
+                        <p:commandButton value="Editar" 
+                                       action="#{financeiroBean.editarVencimento(vencimento)}"
+                                       update=":vencimentoForm"
+                                       icon="pi pi-pencil"
+                                       styleClass="ui-button-warning"
+                                       style="margin-right: 5px;"/>
+                        
+                        <p:commandButton value="Excluir" 
+                                       action="#{financeiroBean.excluirVencimento(vencimento)}"
+                                       update=":vencimentoForm"
+                                       icon="pi pi-trash"
+                                       styleClass="ui-button-danger"
+                                       onclick="return confirm('Tem certeza que deseja excluir este vencimento?')"/>
+                    </p:column>
+                    
+                </p:dataTable>
+            </p:panel>
+            
+        </h:form>
+    </p:dialog>
+    
+</h:body>
+</html>

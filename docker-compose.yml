@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:13
+    container_name: projeto-financeiro-db
+    environment:
+      POSTGRES_DB: projeto_financeiro
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./migration.sql:/docker-entrypoint-initdb.d/01-migration.sql
+    networks:
+      - projeto-financeiro-network
+
+volumes:
+  postgres_data:
+
+networks:
+  projeto-financeiro-network:
+    driver: bridge

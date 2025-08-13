@@ -23,9 +23,9 @@
 
             <h:outputLabel value="Data Nascimento:" for="data" />
             <h:inputText id="data" label="Data Nascimento"
-                         value="#{usuarioBean.usuario.nascimento}" size="10" maxlength="10"
-                         required="true">
-                <f:convertDateTime dateStyle="medium" />
+                         value="#{usuarioBean.usuario.nascimento}"
+                         size="10" maxlength="10" required="true">
+                <f:convertDateTime pattern="dd/MM/yyyy" locale="pt_BR" />
             </h:inputText>
 
             <h:outputLabel value="Celular:" for="celular" />
